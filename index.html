@@ -1,269 +1,623 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Привет котенок ❤</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Привет котенок ❤️</title>
+    <!-- Подключаем Tailwind CSS для адаптивности и стилей -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем красивые шрифты с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые настройки шрифтов и плавности */
+        body {
+            font-family: 'Nunito', 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e6 50%, #fce7f3 100%);
+            overflow: hidden; /* Чтобы убегающая кнопка не вызывала скролл */
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background 0.6s ease, color 0.4s ease;
+        }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #ffe6ee 0%, #ffd1e0 50%, #ffc2d6 100%);
-      overflow: hidden;
-      padding: 20px;
-      color: #4a1c2d;
-    }
+        /* Мрачная пугающая тема при поимке кнопки "Нет" */
+        body.scary-mode {
+            background: radial-gradient(circle at center, #3b040c 0%, #140104 60%, #050001 100%);
+        }
 
-    .card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-radius: 28px;
-      padding: 36px 28px;
-      max-width: 420px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(214, 51, 108, 0.18);
-      border: 2px solid #fff;
-      position: relative;
-      z-index: 2;
-      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
+        /* Анимация парящих сердечек на фоне */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(110vh) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.8;
+            }
+            85% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-15vh) scale(1.25) rotate(25deg);
+                opacity: 0;
+            }
+        }
 
-    @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+        .bg-heart {
+            position: fixed;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+            transition: opacity 0.3s ease;
+        }
 
-    .screen {
-      display: none;
-    }
+        /* Анимация пульсации и покачивания стикеров */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.05); }
+        }
 
-    .screen.active {
-      display: block;
-      animation: popIn 0.35s ease;
-    }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.22); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
 
-    .emoji-top {
-      font-size: 56px;
-      margin-bottom: 14px;
-      display: inline-block;
-      animation: bounce 2s infinite;
-    }
+        @keyframes angryPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            15% { transform: scale(1.18) rotate(-6deg); }
+            30% { transform: scale(1.12) rotate(6deg); }
+            45% { transform: scale(1.2) rotate(-4deg); }
+            60% { transform: scale(1.1) rotate(4deg); }
+            75% { transform: scale(1.15) rotate(-2deg); }
+        }
 
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-8px, -6px) rotate(-1.5deg); }
+            20% { transform: translate(8px, 4px) rotate(1.5deg); }
+            30% { transform: translate(-6px, 6px) rotate(-1deg); }
+            40% { transform: translate(6px, -4px) rotate(1deg); }
+            50% { transform: translate(-4px, 2px) rotate(-0.5deg); }
+            60% { transform: translate(4px, -2px) rotate(0.5deg); }
+            70% { transform: translate(-2px, 2px) rotate(0deg); }
+        }
 
-    h1, h2 {
-      font-size: 26px;
-      line-height: 1.3;
-      margin-bottom: 12px;
-      color: #d6336c;
-    }
+        .animate-bounce-slow {
+            animation: gentleBounce 2.6s ease-in-out infinite;
+        }
 
-    p {
-      font-size: 17px;
-      line-height: 1.5;
-      color: #6b3046;
-      margin-bottom: 24px;
-    }
+        .animate-heartbeat {
+            animation: heartBeat 1.4s ease-in-out infinite;
+        }
 
-    .buttons {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      min-height: 52px;
-      position: relative;
-    }
+        .animate-angry {
+            animation: angryPulse 0.9s ease-in-out infinite;
+        }
 
-    button {
-      border: none;
-      border-radius: 50px;
-      padding: 14px 28px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+        .animate-shake {
+            animation: screenShake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+        }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #ff4d88, #e6195c);
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(230, 25, 92, 0.35);
-    }
+        /* Плавное появление карточек */
+        .screen-transition {
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
-    .btn-primary:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 12px 24px rgba(230, 25, 92, 0.45);
-    }
+        .screen-hidden {
+            opacity: 0;
+            transform: scale(0.92) translateY(10px);
+            pointer-events: none;
+            position: absolute;
+        }
 
-    .btn-secondary {
-      background: #f3e6eb;
-      color: #7a495a;
-    }
+        .screen-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            position: relative;
+        }
 
-    .btn-secondary:hover {
-      background: #ead5dd;
-    }
+        /* Стилизация кнопок */
+        .btn-love {
+            background: linear-gradient(135deg, #ff4d85 0%, #f43f5e 100%);
+            box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.45);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
 
-    #btn-no {
-      transition: transform 0.15s ease;
-    }
+        .btn-love:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 28px -5px rgba(244, 63, 94, 0.55);
+        }
 
-    .hint {
-      margin-top: 16px;
-      font-size: 14px;
-      color: #b85d7c;
-      min-height: 20px;
-      font-style: italic;
-    }
+        .btn-love:active {
+            transform: scale(0.96);
+        }
 
-    .heart {
-      position: fixed;
-      bottom: -30px;
-      font-size: 24px;
-      pointer-events: none;
-      z-index: 1;
-      animation: floatUp linear forwards;
-    }
+        /* Тревожная кнопка в мрачном режиме */
+        .btn-scary-love {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.65);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
 
-    @keyframes floatUp {
-      0% {
-        transform: translateY(0) rotate(0deg) scale(0.8);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(-110vh) rotate(360deg) scale(1.3);
-        opacity: 0;
-      }
-    }
-  </style>
+        .btn-scary-love:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.85);
+        }
+
+        .btn-scary-love:active {
+            transform: scale(0.96);
+        }
+
+        /* Убегающая кнопка */
+        #no-btn {
+            transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), 
+                        top 0.24s cubic-bezier(0.22, 1, 0.36, 1), 
+                        transform 0.2s ease;
+            z-index: 40;
+        }
+
+        /* Конфетти и взрыв сердец */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform, opacity;
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen w-full flex items-center justify-center p-4 relative">
 
-  <div class="card">
-    <!-- Экран 1 -->
-    <div id="screen-1" class="screen active">
-      <div class="emoji-top">🐱 ❤</div>
-      <h1>Привет, котенок ❤</h1>
-      <p>Слушай, коть, у меня вопрос... 🥰</p>
-      <div class="buttons">
-        <button class="btn-primary" onclick="goToScreen(2)">Какой? 👀❤</button>
-      </div>
-    </div>
+    <!-- Контейнер для фоновых плавающих сердечек -->
+    <div id="floating-hearts-bg" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
 
-    <!-- Экран 2 -->
-    <div id="screen-2" class="screen">
-      <div class="emoji-top">🥺 💕</div>
-      <h2>А ты меня любишь? 🥺❤</h2>
-      <div class="buttons" id="btn-area">
-        <button class="btn-primary" onclick="goToScreen(4)">Да ❤</button>
-        <button class="btn-secondary" id="btn-no">Нет</button>
-      </div>
-      <div class="hint" id="no-hint"></div>
-    </div>
+    <!-- Главный контейнер приложения -->
+    <main id="main-container" class="w-full max-w-md relative z-10 flex items-center justify-center">
+        
+        <!-- ЭТАП 1: Вступление -->
+        <section id="screen-intro" class="screen-transition screen-active w-full bg-white/85 backdrop-blur-md border border-pink-100 rounded-3xl p-7 sm:p-9 shadow-[0_20px_50px_rgba(244,63,94,0.15)] text-center">
+            <!-- Милый анимированный котик-стикер -->
+            <div class="relative inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-tr from-pink-100 to-rose-50 mb-5 shadow-inner animate-bounce-slow">
+                <span class="text-5xl select-none" role="img" aria-label="Котенок">🐱</span>
+                <span class="absolute -top-1 -right-1 text-2xl animate-heartbeat">❤️</span>
+            </div>
 
-    <!-- Экран 3 (если всё-таки поймал «Нет») -->
-    <div id="screen-3" class="screen">
-      <div class="emoji-top">😡</div>
-      <h2>Не поняла? Схуяли нет?</h2>
-      <p>Ты меня любишь?</p>
-      <div class="buttons">
-        <button class="btn-primary" onclick="goToScreen(4)">Да, моя королева 👑❤</button>
-      </div>
-    </div>
+            <!-- Приветствие -->
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight mb-3">
+                Привет, котенок ❤️
+            </h1>
 
-    <!-- Экран 4 (Финал) -->
-    <div id="screen-4" class="screen">
-      <div class="emoji-top">🥰 💖 💋</div>
-      <h2>Ты же моя умничка 🥰❤</h2>
-      <p>Я так и знала! Самый лучший котенок на свете ✨🐾</p>
-      <div class="buttons">
-        <button class="btn-primary" onclick="spawnHearts(25)">Еще сердечек! 💕</button>
-        <button class="btn-secondary" onclick="resetAll()">Пройти еще раз ↺</button>
-      </div>
-    </div>
-  </div>
+            <!-- Подводка к вопросу -->
+            <p class="text-lg sm:text-xl font-bold text-gray-700 mb-8 leading-relaxed">
+                Слушай, коть, у меня вопрос... 🥰
+            </p>
 
-  <script>
-    let noAttempts = 0;
-    const btnNo = document.getElementById("btn-no");
-    const noHint = document.getElementById("no-hint");
+            <!-- Кнопка перехода к вопросу -->
+            <div class="flex justify-center">
+                <button id="start-question-btn" class="btn-love w-full sm:w-auto min-w-[180px] py-3.5 px-8 rounded-2xl text-white font-extrabold text-lg tracking-wide cursor-pointer">
+                    Какой? 👀❤️
+                </button>
+            </div>
+        </section>
 
-    function goToScreen(num) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("screen-" + num).classList.add("active");
-      if (num === 4) {
-        spawnHearts(30);
-      }
-    }
+        <!-- ЭТАП 2: Главный вопрос -->
+        <section id="screen-question" class="screen-transition screen-hidden w-full bg-white/85 backdrop-blur-md border border-pink-100 rounded-3xl p-7 sm:p-9 shadow-[0_20px_50px_rgba(244,63,94,0.15)] text-center">
+            <!-- Милый стикер с сердечками -->
+            <div class="relative inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-tr from-pink-100 to-rose-50 mb-5 shadow-inner animate-bounce-slow">
+                <span class="text-5xl select-none" role="img" aria-label="Влюбленный котик">🥺</span>
+                <span class="absolute -top-1 -right-1 text-2xl animate-heartbeat">💕</span>
+            </div>
 
-    function moveNoButton() {
-      noAttempts++;
-      if (noAttempts === 1) {
-        noHint.textContent = "Хм, кажется эта кнопка не хочет нажиматься... 🤭";
-      } else if (noAttempts === 3) {
-        noHint.textContent = "Даже не пытайся нажать «Нет» 😜";
-      }
+            <!-- Главный вопрос -->
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight mb-8 leading-snug">
+                А ты меня любишь? 🥺❤️
+            </h2>
 
-      if (noAttempts >= 5) {
-        goToScreen(3);
-        return;
-      }
+            <!-- Контейнер для кнопок -->
+            <div id="question-buttons-box" class="flex flex-col sm:flex-row items-center justify-center gap-4 min-h-[64px]">
+                <!-- Кнопка ДА -->
+                <button id="yes-btn" class="btn-love w-full sm:w-auto min-w-[140px] py-3.5 px-8 rounded-2xl text-white font-extrabold text-lg tracking-wide cursor-pointer">
+                    Да ❤️
+                </button>
 
-      const x = Math.floor(Math.random() * 180) - 90;
-      const y = Math.floor(Math.random() * 120) - 60;
-      btnNo.style.transform = `translate(${x}px, ${y}px)`;
-    }
+                <!-- Кнопка НЕТ (будет убегать по экрану) -->
+                <button id="no-btn" class="w-full sm:w-auto min-w-[140px] py-3.5 px-8 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-lg border border-gray-200 shadow-sm cursor-pointer">
+                    Нет
+                </button>
+            </div>
 
-    btnNo.addEventListener("mouseenter", moveNoButton);
-    btnNo.addEventListener("touchstart", function (e) {
-      e.preventDefault();
-      moveNoButton();
-    });
-    btnNo.addEventListener("click", function () {
-      goToScreen(3);
-    });
+            <!-- Небольшая подсказка, появляющаяся после пары попыток поймать кнопку -->
+            <p id="dodge-hint" class="text-xs font-semibold text-pink-400 mt-5 h-4 opacity-0 transition-opacity duration-300">
+                Хм, кажется эта кнопка не хочет нажиматься... 🤭
+            </p>
+        </section>
 
-    function spawnHearts(count = 15) {
-      const emojis = ["❤️", "💖", "💕", "🥰", "💋", "🐾"];
-      for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const heart = document.createElement("div");
-          heart.className = "heart";
-          heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-          heart.style.left = Math.random() * 100 + "vw";
-          heart.style.fontSize = (Math.random() * 18 + 18) + "px";
-          const duration = Math.random() * 2 + 2.5;
-          heart.style.animationDuration = duration + "s";
-          document.body.appendChild(heart);
-          setTimeout(() => heart.remove(), duration * 1000);
-        }, i * 80);
-      }
-    }
+        <!-- ЭТАП 3: Если он всё-таки поймал кнопку "Нет" (Мрачный пугающий режим) -->
+        <section id="screen-caught" class="screen-transition screen-hidden w-full bg-zinc-950/90 backdrop-blur-md border-2 border-red-600/80 rounded-3xl p-7 sm:p-9 shadow-[0_0_60px_rgba(220,38,38,0.55)] text-center">
+            <!-- Огромный злой смайл -->
+            <div id="sassy-avatar" class="relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-red-950/80 border border-red-700/60 mb-5 shadow-[0_0_30px_rgba(220,38,38,0.5)] animate-angry">
+                <span class="text-6xl sm:text-7xl select-none" role="img" aria-label="Злой смайл">😡</span>
+            </div>
 
-    function resetAll() {
-      noAttempts = 0;
-      noHint.textContent = "";
-      btnNo.style.transform = "translate(0, 0)";
-      goToScreen(1);
-    }
+            <!-- Сообщение возмущения -->
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-red-500 tracking-tight mb-3 leading-snug drop-shadow-[0_2px_10px_rgba(220,38,38,0.6)]">
+                Не поняла? Схуяли нет?
+            </h2>
 
-    // Несколько фоновых сердечек при открытии
-    spawnHearts(8);
-  </script>
+            <!-- Повторный вопрос -->
+            <p class="text-lg sm:text-xl font-bold text-red-100 mb-8">
+                Ты меня любишь?
+            </p>
+
+            <!-- Единственный правильный вариант ответа -->
+            <div class="flex justify-center">
+                <button id="queen-yes-btn" class="btn-scary-love w-full sm:w-auto py-4 px-8 rounded-2xl text-white font-extrabold text-lg sm:text-xl tracking-wide cursor-pointer flex items-center justify-center gap-2 border border-red-400/30">
+                    <span>Да, моя королева 👑❤️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ЭТАП 4: Финал (после нажатия "Да" или "Да, моя королева") -->
+        <section id="screen-final" class="screen-transition screen-hidden w-full bg-white/90 backdrop-blur-md border border-pink-200 rounded-3xl p-7 sm:p-10 shadow-[0_25px_60px_rgba(244,63,94,0.25)] text-center">
+            <!-- Праздничный стикер -->
+            <div class="relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-gradient-to-tr from-pink-100 via-rose-100 to-amber-50 mb-6 shadow-md">
+                <span class="text-6xl animate-heartbeat select-none" role="img" aria-label="Влюбленный смайлик">🥰</span>
+                <span class="absolute -top-1 -left-1 text-2xl animate-bounce">💖</span>
+                <span class="absolute -bottom-1 -right-1 text-2xl animate-bounce" style="animation-delay: 0.3s;">💋</span>
+            </div>
+
+            <!-- Финальная фраза -->
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600 tracking-tight mb-4 leading-tight">
+                Ты же моя умничка 🥰❤️
+            </h2>
+
+            <p class="text-base sm:text-lg font-semibold text-gray-600 mb-8">
+                Я так и знала! Самый лучший котенок на свете ✨🐾
+            </p>
+
+            <!-- Кнопка для повторного запуска эффекта сердечек и перепрохождения -->
+            <div class="flex flex-col items-center gap-3">
+                <button id="more-hearts-btn" class="py-2.5 px-6 rounded-xl bg-pink-50 hover:bg-pink-100 text-rose-500 font-bold text-sm transition-colors cursor-pointer">
+                    Еще сердечек! 💕
+                </button>
+                <button id="replay-btn" class="text-xs font-semibold text-gray-400 hover:text-rose-400 transition-colors mt-2 cursor-pointer">
+                    Пройти еще раз ↺
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const CUTE_EMOJIS = ['❤️', '💖', '💕', '🌸', '✨', '💗', '🥰'];
+        const SCARY_EMOJIS = ['😡', '🖤', '💔', '💢', '⚠️', '🥀'];
+
+        /**
+         * Инициализация и обновление фоновых плавающих частиц
+         */
+        function renderBackgroundParticles(mode = 'cute') {
+            const container = document.getElementById('floating-hearts-bg');
+            container.innerHTML = '';
+            const emojis = mode === 'scary' ? SCARY_EMOJIS : CUTE_EMOJIS;
+            const count = 20;
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                // Случайная позиция, размер и длительность полета
+                const left = Math.random() * 100;
+                const size = 16 + Math.random() * 18;
+                const duration = mode === 'scary' ? (6 + Math.random() * 7) : (8 + Math.random() * 9);
+                const delay = Math.random() * -15;
+
+                heart.style.left = `${left}vw`;
+                heart.style.fontSize = `${size}px`;
+                heart.style.animationDuration = `${duration}s`;
+                heart.style.animationDelay = `${delay}s`;
+
+                container.appendChild(heart);
+            }
+        }
+
+        /**
+         * Переключение темы страницы (романтичная / мрачная)
+         */
+        function setPageTheme(mode) {
+            if (mode === 'scary') {
+                document.body.classList.add('scary-mode');
+                renderBackgroundParticles('scary');
+            } else {
+                document.body.classList.remove('scary-mode');
+                renderBackgroundParticles('cute');
+            }
+        }
+
+        /**
+         * Логика игры, убегающей кнопки и переключения экранов
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            setPageTheme('cute');
+
+            // Элементы экранов
+            const mainContainer = document.getElementById('main-container');
+            const screenIntro = document.getElementById('screen-intro');
+            const screenQuestion = document.getElementById('screen-question');
+            const screenCaught = document.getElementById('screen-caught');
+            const screenFinal = document.getElementById('screen-final');
+
+            // Кнопки
+            const startQuestionBtn = document.getElementById('start-question-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const queenYesBtn = document.getElementById('queen-yes-btn');
+            const moreHeartsBtn = document.getElementById('more-hearts-btn');
+            const replayBtn = document.getElementById('replay-btn');
+            const dodgeHint = document.getElementById('dodge-hint');
+
+            // Состояние убегающей кнопки
+            let dodgeAttempts = 0;
+            const maxDodgeBeforeCatchable = 5; // После 5 попыток он сможет её поймать!
+            let isButtonDetached = false;
+            let lastDodgeTime = 0;
+
+            // Фразы на кнопке "Нет", пока она убегает
+            const dodgeTexts = [
+                'Неа 😜',
+                'Мимо! 🏃‍♂️',
+                'Не поймаешь 🙈',
+                'Подумай еще 🤭',
+                'Почти... 😼'
+            ];
+
+            /**
+             * Переключение между экранами с плавной анимацией
+             */
+            function showScreen(targetScreen) {
+                [screenIntro, screenQuestion, screenCaught, screenFinal].forEach(screen => {
+                    if (screen === targetScreen) {
+                        screen.classList.remove('screen-hidden');
+                        screen.classList.add('screen-active');
+                    } else {
+                        screen.classList.remove('screen-active');
+                        screen.classList.add('screen-hidden');
+                    }
+                });
+            }
+
+            // Переход с Этапа 1 (Вступление) на Этап 2 (Вопрос)
+            startQuestionBtn.addEventListener('click', () => {
+                showScreen(screenQuestion);
+            });
+
+            /**
+             * Перемещение кнопки "Нет" в случайное безопасное место на экране
+             */
+            function dodgeNoButton(event) {
+                // Если он уже сделал достаточно попыток, позволяем нажать на кнопку
+                if (dodgeAttempts >= maxDodgeBeforeCatchable) {
+                    return;
+                }
+
+                // Защита от двойного срабатывания touchstart + mouseover
+                const now = Date.now();
+                if (now - lastDodgeTime < 180) {
+                    if (event) event.preventDefault();
+                    return;
+                }
+                lastDodgeTime = now;
+
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                // Переносим кнопку в body при первом побеге, чтобы координаты fixed работали идеально
+                if (!isButtonDetached) {
+                    const rect = noBtn.getBoundingClientRect();
+                    noBtn.style.width = `${rect.width}px`;
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = `${rect.left}px`;
+                    noBtn.style.top = `${rect.top}px`;
+                    document.body.appendChild(noBtn);
+                    isButtonDetached = true;
+                }
+
+                // Вычисляем безопасные границы экрана с отступами от краев
+                const padding = 20;
+                const btnWidth = noBtn.offsetWidth || 140;
+                const btnHeight = noBtn.offsetHeight || 52;
+
+                const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+                // Генерируем новую позицию, достаточно далекую от текущей
+                let newX, newY;
+                const currentX = parseFloat(noBtn.style.left) || 0;
+                const currentY = parseFloat(noBtn.style.top) || 0;
+
+                for (let attempt = 0; attempt < 10; attempt++) {
+                    newX = padding + Math.random() * (maxX - padding);
+                    newY = padding + Math.random() * (maxY - padding);
+                    const distance = Math.hypot(newX - currentX, newY - currentY);
+                    if (distance > 90) break;
+                }
+
+                // Применяем новые координаты
+                requestAnimationFrame(() => {
+                    noBtn.style.left = `${newX}px`;
+                    noBtn.style.top = `${newY}px`;
+                    
+                    // Меняем текст кнопки для игривости
+                    if (dodgeAttempts < dodgeTexts.length) {
+                        noBtn.textContent = dodgeTexts[dodgeAttempts];
+                    }
+
+                    dodgeAttempts++;
+
+                    // Показываем подсказку после 2-й попытки
+                    if (dodgeAttempts === 2) {
+                        dodgeHint.style.opacity = '1';
+                    }
+
+                    // Когда лимит побегов исчерпан — кнопка "устает" и дается в руки
+                    if (dodgeAttempts >= maxDodgeBeforeCatchable) {
+                        noBtn.textContent = 'Ладно, жми... 😒';
+                        noBtn.classList.add('ring-2', 'ring-rose-300');
+                    }
+                });
+            }
+
+            // События для убегания: наведение мышкой (ПК) и касание (смартфоны / Telegram)
+            noBtn.addEventListener('mouseenter', dodgeNoButton);
+            noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+
+            // Обработка клика, когда он всё-таки поймал кнопку "Нет" -> Этап 3 (Мрачный режим)
+            noBtn.addEventListener('click', (e) => {
+                if (dodgeAttempts < maxDodgeBeforeCatchable) {
+                    dodgeNoButton(e);
+                    return;
+                }
+
+                // Прячем убегающую кнопку
+                noBtn.style.display = 'none';
+
+                // Включаем мрачный пугающий фон и злые частицы
+                setPageTheme('scary');
+                showScreen(screenCaught);
+
+                // Вибрация на телефоне (если поддерживается браузером)
+                if (navigator.vibrate) {
+                    navigator.vibrate([120, 60, 180]);
+                }
+
+                // Эффект тревожной тряски карточки
+                mainContainer.classList.remove('animate-shake');
+                void mainContainer.offsetWidth;
+                mainContainer.classList.add('animate-shake');
+            });
+
+            /**
+             * Переход на финальный экран (Этап 4) с возвратом нежного розового фона и салютом
+             */
+            function goToFinalScreen() {
+                noBtn.style.display = 'none';
+                
+                // Возвращаем нежную розовую тему и сердечки, если были в мрачном режиме
+                if (document.body.classList.contains('scary-mode')) {
+                    setPageTheme('cute');
+                }
+                
+                showScreen(screenFinal);
+                launchHeartConfetti();
+            }
+
+            yesBtn.addEventListener('click', goToFinalScreen);
+            queenYesBtn.addEventListener('click', goToFinalScreen);
+            moreHeartsBtn.addEventListener('click', launchHeartConfetti);
+
+            /**
+             * Сброс игры для повторного прохождения с Этапа 1
+             */
+            replayBtn.addEventListener('click', () => {
+                dodgeAttempts = 0;
+                dodgeHint.style.opacity = '0';
+                noBtn.textContent = 'Нет';
+                noBtn.classList.remove('ring-2', 'ring-rose-300');
+                noBtn.style.display = 'inline-block';
+
+                setPageTheme('cute');
+
+                // Возвращаем кнопку "Нет" обратно в карточку вопроса
+                if (isButtonDetached) {
+                    noBtn.style.position = 'static';
+                    noBtn.style.left = '';
+                    noBtn.style.top = '';
+                    noBtn.style.width = '';
+                    const btnContainer = document.getElementById('question-buttons-box');
+                    btnContainer.appendChild(noBtn);
+                    isButtonDetached = false;
+                }
+
+                showScreen(screenIntro);
+            });
+
+            /**
+             * Праздничный салют из сердечек и конфетти
+             */
+            function launchHeartConfetti() {
+                const symbols = ['❤️', '💖', '🥰', '💋', '💕', '✨', '🌹', '👑'];
+                const totalParticles = 45;
+
+                for (let i = 0; i < totalParticles; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'confetti-piece';
+                    particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    
+                    const size = 18 + Math.random() * 20;
+                    particle.style.fontSize = `${size}px`;
+                    
+                    // Стартуем из центра экрана
+                    const startX = window.innerWidth / 2;
+                    const startY = window.innerHeight / 2;
+                    particle.style.left = `${startX}px`;
+                    particle.style.top = `${startY}px`;
+
+                    document.body.appendChild(particle);
+
+                    // Случайный вектор разлета
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 120 + Math.random() * 260;
+                    const destX = Math.cos(angle) * velocity;
+                    const destY = Math.sin(angle) * velocity - 80; // легкий подброс вверх
+                    const rotation = (Math.random() - 0.5) * 720;
+
+                    const animation = particle.animate([
+                        {
+                            transform: 'translate(-50%, -50%) scale(0.3) rotate(0deg)',
+                            opacity: 1
+                        },
+                        {
+                            transform: `translate(calc(-50% + ${destX}px), calc(-50% + ${destY}px)) scale(1.1) rotate(${rotation}deg)`,
+                            opacity: 1,
+                            offset: 0.7
+                        },
+                        {
+                            transform: `translate(calc(-50% + ${destX * 1.15}px), calc(-50% + ${destY + 140}px)) scale(0.8) rotate(${rotation * 1.2}deg)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: 1300 + Math.random() * 700,
+                        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                        fill: 'forwards'
+                    });
+
+                    animation.onfinish = () => particle.remove();
+                }
+            }
+
+            // Корректируем позицию убежавшей кнопки при повороте экрана телефона
+            window.addEventListener('resize', () => {
+                if (isButtonDetached && noBtn.style.display !== 'none') {
+                    const padding = 20;
+                    const maxX = Math.max(padding, window.innerWidth - noBtn.offsetWidth - padding);
+                    const maxY = Math.max(padding, window.innerHeight - noBtn.offsetHeight - padding);
+                    const currentX = parseFloat(noBtn.style.left) || padding;
+                    const currentY = parseFloat(noBtn.style.top) || padding;
+
+                    noBtn.style.left = `${Math.min(Math.max(padding, currentX), maxX)}px`;
+                    noBtn.style.top = `${Math.min(Math.max(padding, currentY), maxY)}px`;
+                }
+            });
+        });
+    </script>
 </body>
 </html>
